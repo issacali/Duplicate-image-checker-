@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Duplication Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .upload-box {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-box input[type="file"] {
+            display: none;
+        }
+
+        .upload-box label {
+            cursor: pointer;
+            display: block;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .file-name {
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 10px;
+            word-break: break-all;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 10px;
+            object-fit: contain;
+        }
+
+        .settings {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+
+        .settings-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .settings-label label {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .settings-label span {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .duplicate-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .duplicate-badge.yes {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .duplicate-badge.no {
+            background: #51cf66;
+            color: white;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .upload-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ Image Duplication Detection</h1>
+        <p class="subtitle">Compare two images to detect if they are duplicates</p>
+
+        <form id="comparisonForm">
+            <div class="upload-section">
+                <div class="upload-box">
+                    <label for="image1">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Upload First Image</div>
+                    </label>
+                    <input type="file" id="image1" accept="image/*" required>
+                    <div class="file-name" id="fileName1">No file selected</div>
+                    <img id="preview1" class="image-preview" style="display: none;">
+                </div>
+
+                <div class="upload-box">
+                    <label for="image2">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Upload Second Image</div>
+                    </label>
+                    <input type="file" id="image2" accept="image/*" required>
+                    <div class="file-name" id="fileName2">No file selected</div>
+                    <img id="preview2" class="image-preview" style="display: none;">
+                </div>
+            </div>
+
+            <div class="settings">
+                <div class="settings-label">
+                    <label for="threshold">Similarity Threshold</label>
+                    <span id="thresholdValue">0.95</span>
+                </div>
+                <input type="range" id="threshold" min="0" max="1" step="0.01" value="0.95">
+            </div>
+
+            <button type="submit">🔍 Compare Images</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            Processing images...
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <div class="result-item">
+                <span class="result-label">Similarity Score:</span>
+                <span class="result-value" id="similarityScore">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Similarity Percentage:</span>
+                <span class="result-value" id="similarityPercentage">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Threshold:</span>
+                <span class="result-value" id="resultThreshold">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Result:</span>
+                <div>
+                    <span class="duplicate-badge" id="resultBadge">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('comparisonForm');
+        const image1Input = document.getElementById('image1');
+        const image2Input = document.getElementById('image2');
+        const thresholdInput = document.getElementById('threshold');
+        const thresholdValue = document.getElementById('thresholdValue');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const result = document.getElementById('result');
+
+        // File preview handlers
+        image1Input.addEventListener('change', (e) => {
+            handleFileSelect(e, 'fileName1', 'preview1');
+        });
+
+        image2Input.addEventListener('change', (e) => {
+            handleFileSelect(e, 'fileName2', 'preview2');
+        });
+
+        function handleFileSelect(e, nameId, previewId) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById(nameId).textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const preview = document.getElementById(previewId);
+                    preview.src = event.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Threshold slider handler
+        thresholdInput.addEventListener('input', (e) => {
+            thresholdValue.textContent = parseFloat(e.target.value).toFixed(2);
+        });
+
+        // Form submission handler
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await compareImages();
+        });
+
+        async function compareImages() {
+            const file1 = image1Input.files[0];
+            const file2 = image2Input.files[0];
+            const threshold = parseFloat(thresholdInput.value);
+
+            if (!file1 || !file2) {
+                showError('Please select both images');
+                return;
+            }
+
+            loading.classList.add('show');
+            error.classList.remove('show');
+            result.classList.remove('show');
+
+            try {
+                const formData = new FormData();
+                formData.append('image1', file1);
+                formData.append('image2', file2);
+                formData.append('threshold', threshold);
+
+                const response = await fetch('http://127.0.0.1:8000/compare', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.detail || 'An error occurred');
+                    return;
+                }
+
+                displayResult(data);
+            } catch (err) {
+                showError('Failed to connect to the API. Make sure the server is running.');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        function displayResult(data) {
+            document.getElementById('similarityScore').textContent = data.similarity_score;
+            document.getElementById('similarityPercentage').textContent = data.similarity_percentage;
+            document.getElementById('resultThreshold').textContent = data.threshold;
+
+            const badge = document.getElementById('resultBadge');
+            if (data.is_duplicate) {
+                badge.textContent = '✓ DUPLICATE';
+                badge.className = 'duplicate-badge yes';
+            } else {
+                badge.textContent = '✗ NOT A DUPLICATE';
+                badge.className = 'duplicate-badge no';
+            }
+
+            result.classList.add('show');
+        }
+
+        function showError(message) {
+            error.textContent = message;
+            error.classList.add('show');
+        }
+    </script>
+</body>
+</html>

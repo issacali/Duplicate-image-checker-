@@ -1,0 +1,53 @@
+Image Duplication Detection API
+The simple web application has been built using FastAPI and the open-source ResNet50 model (via PyTorch) for image duplication detection.
+
+Endpoint Details
+The application provides a RESTful API endpoint to compare two images.
+
+URL: http://localhost:8000/compare
+Method: POST
+Content-Type: multipart/form-data
+Payload Information
+The endpoint expects a multipart/form-data payload containing the following fields:
+
+Field Name	Type	Description	Required
+image1	File	The first image file (e.g., JPEG, PNG)	Yes
+image2	File	The second image file (e.g., JPEG, PNG)	Yes
+threshold	Float	Similarity threshold (0.0 to 1.0) above which images are considered duplicates. Default is 0.95.	No
+cURL Usage Example
+You can test the API using the following curl command. Replace path/to/image1.jpg and path/to/image2.jpg with the actual paths to the images you want to compare on your system.
+
+bash
+curl -X POST "http://localhost:8000/compare" \
+  -H "accept: application/json" \
+  -H "Content-Type: multipart/form-data" \
+  -F "image1=@path/to/image1.jpg;type=image/jpeg" \
+  -F "image2=@path/to/image2.jpg;type=image/jpeg" \
+  -F "threshold=0.95"
+TIP
+
+If you omit the threshold field, the API will default to 0.95 (95% similarity).
+
+Response Format
+The API returns a JSON response indicating the similarity score and whether the images are considered duplicates based on the threshold.
+
+Successful Response (200 OK)
+json
+{
+  "similarity_score": 0.9854,
+  "similarity_percentage": "98.54%",
+  "is_duplicate": true,
+  "threshold": 0.95
+}
+Error Response (400 Bad Request)
+If the uploaded files are not valid images:
+
+json
+{
+  "detail": "Both files must be images."
+}
+Running the API locally
+The API is configured to run on your local machine. If the server is not currently running, you can start it by running the following command from your project directory (c:\Users\Qualitrix\Desktop\Image Duplication):
+
+powershell
+.\venv\Scripts\uvicorn app:app --port 8000
